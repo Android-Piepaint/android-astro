@@ -20,13 +20,19 @@ lang: 'en'
 
 # 2026 年動態牆
 
+## 12月17日
+
+妳聽過部落格上我親自重混的 FLOSS 主題相關的翻唱曲嗎？雖說我的 FOSS Parody 有很大一部分都是在寫個人經歷(例如「刷機進行時」「--Warrior」)，並不像 OpenSUSE Linux 開發團隊的 SUSE Parody 那樣有技術深度，但無論如何，那也都是我個人 FLOSS 經驗的成長見證啊...</br>
+喔...今天是「刷機進行式」的1週年紀念呢(都1年多了吧www)，不知道應該做什麼才好...不如，推出一個英語版的 Remix 版？</br>
+</br>
+
 ## 12月16日
 
- - [OS X Mountain Lion for PowerPC port -- Macintosh Garden](https://macintoshgarden.org/apps/os-x-mountain-lion-powerpc)妳是否會覺得 PowerPC Mac 吃上 OS X Mountain Lion 而不可思議？大多數程式開發者瞭解 「Linux 發行版」就是 Linux kernel 與 rootfs 的組合，卻很少有人通曉 Apple 的 iOS, macOS 甚至 HomePod OS, tvOS...亦同樣遵循着與 Linux 發行版共同的機理，都是作業系統核心和 rootfs 的組合而已。因此只需針對裝置所寫的 ADT(Apple Device Tree) 設備樹和自訂 Darwin 核心就可以在任何符合系統需求的裝置和嵌入式裝置上跑 macOS and any Darwin-based Operating Systems...這也是爲什麼 hackiOS/UniXNU 專案可以大流行的原因。</br>
+ - [OS X Mountain Lion for PowerPC port -- Macintosh Garden](https://macintoshgarden.org/apps/os-x-mountain-lion-powerpc) 妳是否會覺得 PowerPC Mac 吃上 OS X Mountain Lion 而不可思議？大多數程式開發者瞭解 「Linux 發行版」就是 Linux kernel 與 rootfs 的組合，卻很少有人通曉 Apple 的 iOS, macOS 甚至 HomePod OS, tvOS...亦同樣遵循着與 Linux 發行版相似的構成機理，由 XNU Kernel，Userland，系統 Frameworks 及平臺專屬元件共同構成的。因此(技術理論上)只需針對裝置編寫 ADT(Apple Device Tree) 設備樹和自訂 Darwin 核心，以及移植硬體驅動程式及整合 Apple 的系統元件，就可能在非 Apple 認定的裝置上跑 macOS 和 any Darwin-based Operating Systems。例如 Raspberry Pi 3 相關的支援存在於 XNU 的程式碼中。這也是爲什麼 hackiOS/UniXNU 專案可以大流行的原因。當然，PowerPC 平臺不需要 ADT，其移植流程也不同於 hackiOS/UniXNU 專案。</br>
 
  - 爲什麼動態牆相隔2周才更新新的po文？因爲這期間忙於準備修理我的 Yoga 筆電...破了保固，因此只好從廠家訂購官方原廠的配件，從 iFixit 還有 Youtube 上自己搜尋筆電更換電池的影片教學來學習如何修理。同時家中又新增設個人 Jellyfin 本地影院中心還有 NAS 伺服器，又花費不少時間設定相關軟體和硬體調校，完全沒有時間更新部落格。</br>
 
- 話說以前(2010年代)如果筆電的記憶體或是硬碟不夠用的話，我都是自己打開筆電外殼，自己把事先買好的硬體配件，例如 DDR2 記憶體模組，大容量的 HDD 機械硬碟(對，我直到2021年才邁向SSD世代,同時完成了 x86 to Arm 處理器架構的變革)自己更換組裝的。那時各大筆電廠商也都鼓勵使用者自行更換硬體來滿足適切的需求。作爲使用者的我膽子也蠻大的，那時候幾乎各種硬碟和 PCIe 擴充卡都嘗試加裝在筆電上，也從未思考過是否會破硬體保固...現如今除了 Framework 以外，還剩多少廠家願意讓使用者自己改裝他們的筆電？硬碟，記憶體，無線網路卡...通通焊在主機板上，絕大多數使用者無法自行更換，甚至連外殼也僅准許廠家和售後服務中心開啓。否則就破保固。看來每次的技術革新都不一定是好事，先是手機改用相比 LCD 螢幕更爲脆弱，壽命更爲短暫的 OLED，把智慧型手機變成了「消耗用品」；如今許多高階的筆電也採用 OLED 螢幕，雖然色彩更豔麗了不錯...然後學手機那樣，記憶體，SSD，數據機...全部焊在主機板上，似乎也要淪爲「消耗用品」，逼着使用者更換筆電。甚至都不應該叫筆電，倒不如叫「嵌入式裝置」吧！許多廠家推出的單板電腦，硬體可擴展性都要高過絕大多數筆電呀...</br>
+ - 話說以前(2010年代)如果筆電的記憶體或是硬碟不夠用的話，我都是自己打開筆電外殼，自己把事先買好的硬體配件，例如 DDR2 記憶體模組，大容量的 HDD 機械硬碟(對，我直到2021年才邁向SSD世代,同時完成了 x86 to Arm 處理器架構的變革)自己更換組裝的。那時各大筆電廠商也都鼓勵使用者自行更換硬體來滿足適切的需求。作爲使用者的我膽子也蠻大的，那時候幾乎各種硬碟和 PCIe 擴充卡都嘗試加裝在筆電上，也從未思考過是否會破硬體保固...現如今除了 Framework 以外，還剩多少廠家願意讓使用者自己改裝他們的筆電？硬碟，記憶體，無線網路卡...通通焊在主機板上，絕大多數使用者無法自行更換，甚至連外殼也僅准許廠家和售後服務中心開啓。否則就破保固。看來每次的技術革新都不一定是好事，先是手機改用相比 LCD 螢幕更爲脆弱，壽命更爲短暫的 OLED，把智慧型手機變成了「消耗用品」；如今許多高階的筆電也採用 OLED 螢幕，雖然色彩更豔麗了不錯...然後學手機那樣，記憶體，SSD，數據機...全部焊在主機板上，似乎也要淪爲「消耗用品」，逼着使用者更換筆電。甚至都不應該叫筆電，倒不如叫「嵌入式裝置」吧！許多廠家推出的單板電腦，硬體可擴展性都要高過絕大多數筆電呀...</br>
 
 ## 12月15日
 

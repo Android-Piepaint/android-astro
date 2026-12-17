@@ -279,12 +279,15 @@ CPBL APPS Sec Packet Init End: 3073
 CPBL APPS Init Start: 3086
 CPBL APPS Cache Init Start: 3771
 CPBL APPS Cache Init End: 3795
-CPBL APPS Core PWRUP Start: 3871     # PBL 啟動時，CPU 僅初始化了一個核心(PBL Apps core)，此後所有的啟動階段(SBL, XBL/UEFI...)均依靠這個核心執行。
+CPBL APPS Core PWRUP Start: 3871     # PBL 啟動時，CPU 僅初始化了一個核心(PBL Apps core)，
+# 此後所有的啟動階段(SBL, XBL/UEFI...)均依靠這個核心執行。
 CPBL APPS Core PWRUP End: 3946
 CPBL APPS Init End: 3973
 CPBL APPS Reset End: 3975
 CPBL Exit: 4093
-APBL start: 9310,16777474       # APBL(Application PBL)開始執行，APBL 負責設定開機裝置(由裝置上的 Boot GPIO 設定)，以及進行下一階段(SBL/XBL)所需程式的數位簽章驗證。
+APBL start: 9310,16777474       # APBL(Application PBL)開始執行，
+# APBL 負責設定開機裝置(由裝置上的 Boot GPIO 設定)，
+# 以及進行下一階段(SBL/XBL)所需程式的數位簽章驗證。
 APBL Boot Media Detect Start: 26601     # 初始化必須的開機裝置
          APBL flash init stage 1 complete: 29260
          APBL flash init stage 2 complete: 53685
@@ -378,7 +381,9 @@ D -    132279 - sbl1_pmic_init
 D -         0 - EUD Post PMIC Init
 D -     26108 - media_init:2
 B -    747341 - UFS Spec Version: 4.0   # UFS 裝置支援的規範版本。
-B -    750635 - UFS INQUIRY ID: KIOXIA  THGJFLT2E46BATPB0100 # SCSI INQUIRY 回報的廠商及裝置識別資訊。UFS 底層採用 MIPI UniPro 和 M-PHY 傳輸架構，基於 SCSI 介面，因此可以看作是硬體總線開始初始化的訊號
+B -    750635 - UFS INQUIRY ID: KIOXIA  THGJFLT2E46BATPB0100 # SCSI INQUIRY 回報的廠商及裝置識別資訊。
+# UFS 底層採用 MIPI UniPro 和 M-PHY 傳輸架構，基於 SCSI 介面，
+# 因此可以看作是硬體總線開始初始化的訊號
 B -    753045 - UFS Boot LUN: 1 # 啟動使用的 Boot Logical Unit
 B -    758535 - UFS Total Size: 512 GB  # 儲存裝置容量
 B -    774547 - UFS Speed: Gear 5 Lane 2 Rate B # 裝置 UFS Controller 與裝置協商的傳輸模式。
@@ -412,8 +417,10 @@ B -   1092327 - Pre_DDR_clock_init, Start
 D -         0 - Pre_DDR_clock_init, Delta
 D -     12993 - sbl1_ddr_set_params
 B -   1104039 - sbl1_ddr_init, Start
-B -   1111633 - DDR_INIT with shrm.elf  # DDR 初始化，設定 DDR Controller，PHY，時序和記憶體參數，使 SoC 可以開始使用外部 DRAM。
-B -   1111664 - INFO: PXI based read & write training enabled   # DDR Training，校準 Memory Controller 和 DRAM 之間的訊號傳輸，找出適合目前硬體環境的讀寫及取樣參數。
+B -   1111633 - DDR_INIT with shrm.elf  # DDR 初始化，設定 DDR Controller，PHY，時序和記憶體參數，
+# 使 SoC 可以開始使用外部 DRAM。
+B -   1111664 - INFO: PXI based read & write training enabled   # DDR Training，校準 Memory Controller 和 DRAM 之間的訊號傳輸，
+# 找出適合目前硬體環境的讀寫及取樣參數。
 B -   1131550 - eCDT MRR - Data Starting Address: 0x2404E500
 B -   1136735 - Returning from DDR_FW_Init
 B -   1137131 - ddr_init = 1 cold boot
@@ -439,7 +446,7 @@ B -   1319308 - Max enabled DDR Freq = 4761 MHz
 ```
 :::tip
 上面的這一段訊息(`INFO: PXI based read & write training enabled`) 很好的展示了記憶體訓練(Memory training)在智慧手機等嵌入式系統的應用。</br>
-DDR 記憶體訓練(Memory training)，DDR training 是為了在高速傳輸下，動態校準記憶體控制器與 DRAM 顆粒之間的時序偏移與訊號完整性。
+DDR 記憶體訓練(Memory training)，是為了在高速傳輸下，動態校準記憶體控制器與 DRAM 顆粒之間的時序偏移與訊號完整性。
 在現代 DDR4、DDR5 或 LPDDR5/5X 動輒數千 MT/s 的資料率下，每個時脈週期(UI)非常短，PCB 走線長度微差，插槽接觸阻抗，溫度變化以及製程變異，都會讓時脈、選通信號與資料線無法精準對齊。若沒有 training 找出最佳取樣點與電壓/端接參數，高速讀寫就會出現位元錯誤甚至無法開機。</br>
 :::
 
@@ -608,12 +615,15 @@ RAM Entry 8   : Base 0x08C0000000  Size 0x0140000000
 RAM Entry 9   : Base 0x08B5700000  Size 0x0001E00000
 RAM Entry 10   : Base 0x0082600000  Size 0x0055A00000
 RAM Entry 11   : Base 0x0081200000  Size 0x0000040000
-RAM Available : 16040 MB (0x03EA860000) # 初始化可用的主記憶體區段。這些記憶體區域資訊會透過 HOB 等機制傳遞給後續的 DXE 階段，讓 DXE 知道哪些記憶體可以使用，以及哪些區域已經被保留。
+RAM Available : 16040 MB (0x03EA860000) # 初始化可用的主記憶體區段。
+# 這些記憶體區域資訊會透過 HOB 等機制傳遞給後續的 DXE 階段，
+# 讓 DXE 知道哪些記憶體可以使用，以及哪些區域已經被保留。
 RAM Installed : 16384 MB (0x0400000000) 
 DTB config    : client[0]..trace[0]..verbose[0]
 Minidump      : ON
 Multithread   : ON (Lib ver 1.3)
-CPU Cores     : 8 (init 2)  # 此時裝置初始化了二個 CPU 核心供使用，其中一個應該是由 PBL 初始化用於執行前期流程的核心
+CPU Cores     : 8 (init 2)  # 此時裝置初始化了二個 CPU 核心供使用，
+# 其中一個應該是由 PBL 初始化用於執行前期流程的核心
 Init 1 aux cores of 7
 Init CPU core 1
 Continue booting UEFI on Core 0 # 但韌體會選擇其中一個核心作爲 boot core
@@ -621,9 +631,11 @@ Continue booting UEFI on Core 0 # 但韌體會選擇其中一個核心作爲 boo
 CONF File     : uefiplatLA.cfg  # 編譯時套用的韌體配置檔
 UEFI Ver      : 6.0.241229.BOOT.MXF.2.5.1-00187-PAKALA-1 # 裝置 UEFI 版本，此訊息與 BDS 階段中展示的 UEFI 版本一致
 Build Info    : 64b Dec 29 2024 21:29:28
-Boot Device   : UFS # 當前裝置是從哪裡開機的，在筆電或者單板機中多爲 SPI Flash，手機多爲 UFS
+Boot Device   : UFS # 當前裝置是從哪裡開機的，
+# 在筆電或者單板機中多爲 SPI Flash，手機多爲 UFS
 PROD Mode     : FALSE
-Retail        : FALSE # 展示裝置是否爲「零售模式」，一般的手機和開發板應該會展示「True」，但不代表裝置有設定 Secure boot
+Retail        : FALSE # 展示裝置是否爲「零售模式」，
+# 一般的手機和開發板應該會展示「True」，但不代表裝置有設定 Secure boot
  - 0x0D77CF000 [ 2444] DxeCore.efi # DXE 階段開始...
  ```
 完成必要的記憶體初始化與 HOB 建立後，PEI Foundation 便會透過 DXE IPL 將控制權交給下一階段。當 UART Log 出現 `DxeCore.efi`，便表示韌體已經開始進入 DXE 階段。至此，PEI 的主要工作也就完成了。
@@ -639,7 +651,10 @@ DXE 階段主要由 DXE Foundation，DXE Core，DXE Dispatcher 及一系列 DXE 
 - 0x0D77CF000 [ 2444] DxeCore.efi # DXE core 加載，DXE 階段開始
 Loading DxeCore at 0x00D77CF000 EntryPoint=0x00D77D0000
 HOBLIST address in DXE = 0xD75C0018
-FV Hob            0xA7000000 - 0xA72A7FFF # DXE Core 接收 PEI 傳遞的 HOB list，從中取得記憶體及 Firmware Volume 等平台資訊，隨後由 DXE Dispatcher 按照驅動程式的相依條件，依序載入並執行所需的 DXE drivers
+FV Hob            0xA7000000 - 0xA72A7FFF # DXE Core 接收 PEI 傳遞的 HOB list，
+# 從中取得記憶體及 Firmware Volume 等平台資訊，
+# 隨後由 DXE Dispatcher 按照驅動程式的相依條件，
+# 依序載入並執行所需的 DXE drivers
 FV Hob            0xD780E000 - 0xD7C06FFF
 FV2 Hob           0xD780E000 - 0xD7C06FFF
                   631008B0-B2D1-410A-8B49-2C5C4D8ECC7E - 00000000-0000-0000-0000-000000000000
@@ -647,8 +662,11 @@ FV2 Hob           0xD780E000 - 0xD7C06FFF
  - 0x0D7761000 [ 2447] RscRtDxe.efi 
  - 0x0D7759000 [ 2448] SCHandlerRtDxe.efi 
  - 0x0D7294000 [ 2448] RuntimeDxe.efi 
- - 0x0D774E000 [ 2448] QcomWDogDxe.efi # 加載硬體 Watchdog 驅動，當硬體在某一時間沒有重設 Watchdog，就重新開始開機流程
-HW Wdog Setting from PCD : Disabled # 從這份韌體的 PCD 設定來看，QcomWDogDxe 所涉及的硬體 Watchdog 功能並未啟用。
+ - 0x0D774E000 [ 2448] QcomWDogDxe.efi # 加載硬體 Watchdog 驅動，
+ # 當硬體在某一時間沒有重設 Watchdog，
+ # 就重新開始開機流程
+HW Wdog Setting from PCD : Disabled # 從這份韌體的 PCD 設定來看，
+# QcomWDogDxe 所涉及的硬體 Watchdog 功能並未啟用。
  - 0x0D773F000 [ 2448] ArmCpuDxe.efi 
  - 0x0D7736000 [ 2449] ArmGicDxe.efi # Arm GIC V3 通用中斷控制器驅動
  - 0x0D772F000 [ 2449] MetronomeDxe.efi 
@@ -669,7 +687,9 @@ mbox_os_init: Failed to locate SCM protocol for Mailbox 14
  ****
  - 0x0D7630000 [ 2461] QcomScmiDxe.efi 
  - 0x0D7624000 [ 2462] CalibrationDxe.efi 
-SLT Platform Key not found: 14  # 未找到平臺金鑰鏈(PK)，尚不確定是否爲 Secure boot key 缺失導致。這可能是 Qualcomm 私有韌體元件的名稱或另一套金鑰機制。單憑這一行，無法知道它指的是 UEFI PK，Qualcomm 自身的金鑰，還是其他驗證資料。
+SLT Platform Key not found: 14  # 未找到平臺金鑰鏈(PK)，尚不確定是否爲 Secure boot key 缺失導致。
+# 這可能是 Qualcomm 私有韌體元件的名稱或另一套金鑰機制。
+# 單憑這一行，無法知道它指的是 UEFI PK，Qualcomm 自身的金鑰，還是其他驗證資料。
  - 0x0D7613000 [ 2550] VcsDxe.efi 
  - 0x0D75CF000 [ 2559] ClockDxe.efi 
  - 0x0D7265000 [ 2614] ICBDxe.efi 
@@ -681,7 +701,10 @@ IsArmV8Smc() return TRUE
  - 0x0D7236000 [ 2618] I2C.efi # I²C 驅動程式
  - 0x0D722B000 [ 2618] SPMI.efi 
  - 0x0D7222000 [ 2626] ResetRuntimeDxe.efi 
- - 0x0D71E7000 [ 2627] PmicDxe.efi # PMIC DXE driver 負責初始化電源管理晶片及提供相關服務。從 log 可以看到韌體成功讀取電池識別資訊與部分電池遙測資料，但 Charger 的 Device Tree 配置解析出現錯誤，表示充電相關初始化可能並未完全成功。這與前面 SBL 階段的電池資訊可以互相對照。也可能是無法使用 USB Host 的原因？
+ - 0x0D71E7000 [ 2627] PmicDxe.efi # PMIC DXE driver 負責初始化電源管理晶片及提供相關服務。
+ # 從 log 可以看到韌體成功讀取電池識別資訊與部分電池遙測資料，但 Charger 的 Device Tree 配置解析出現錯誤，
+ # 表示充電相關初始化可能並未完全成功。這與前面 SBL 階段的電池資訊可以互相對照。
+ # 也可能是無法使用 USB Host 的原因？
 
 BUS_ID 0: PM0: 74, PM1: 73, PM3: 70, PM4: 87, PM5: 70, PM6: 70, PM7: 86, PM8: 70, PM9: 69, PM10: 
 BUS_ID 1:  
@@ -713,14 +736,22 @@ LoadSecureApps: Load app from partition(keymaster): Status = 0x0, AppId = -65535
  - 0x0D5318000 [ 2933] WatchdogTimer.efi # Watchdog 時計 DXE driver
  - 0x0D3E34000 [ 2933] SecurityStubDxe.efi 
  - 0x0D531F000 [ 2933] EmbeddedMonotonicCounter.efi 
- - 0x0D3E2B000 [ 2934] RealTimeClock.efi # RTC 時鐘驅動，下面的 log 顯示 RTC 已初始化成功，並已套用編譯時設定的時區變數。部分平台可能支援 RTC Wake-up Timer，但能否在關機狀態下定時喚醒，仍取決於 RTC，PMIC 和電源管理韌體的實作。
+ - 0x0D3E2B000 [ 2934] RealTimeClock.efi # RTC 時鐘驅動，下面的 log 顯示 RTC 已初始化成功，
+ # 並已套用編譯時設定的時區變數。
+ # 部分平臺可能支援 RTC Wake-up Timer，
+ # 但能否在關機狀態下定時喚醒，仍取決於 RTC，PMIC 和電源管理韌體的實作。
 InitializeRealTimeClock: using default timezone/daylight settings
  - 0x0D3E06000 [ 2935] DevicePathDxe.efi 
  - 0x0D3E23000 [ 2935] CapsuleRuntimeDxe.efi 
  - 0x0D3DC1000 [ 2936] HiiDatabase.efi 
- - 0x0D3D9F000 [ 2937] QcomBds.efi # 值得注意的是，QcomBds.efi 雖然早在 2937 時便已載入，但韌體仍繼續執行其他 DXE drivers，直到 3164 才正式進入 BDS。這也說明載入 BDS 模組與開始執行 BDS 階段並不是同一件事。
+ - 0x0D3D9F000 [ 2937] QcomBds.efi # 值得注意的是，QcomBds.efi 雖然早在 2937 時便已載入，
+ # 但韌體仍繼續執行其他 DXE drivers，直到 3164 才正式進入 BDS。
+ # 這也說明載入 BDS 模組與開始執行 BDS 階段並不是同一件事。
  - 0x0D3DFD000 [ 2942] HSUART.efi 
- - 0x0D3D90000 [ 2942] VerifiedBootDxe.efi # 驗證啟動(Verified boot)/安全啟動的機能已就緒，但單憑載入紀錄，尚無法確定它實際驗證哪些映像、使用哪一套金鑰，也不能據此判斷標準 UEFI Secure Boot 是否已啟用。Android AVB 則是另一層驗證流程，負責驗證 Android 開機映像及受保護的系統分割區，通常由 Android Bootloader 整合執行。
+ - 0x0D3D90000 [ 2942] VerifiedBootDxe.efi # 驗證啟動(Verified boot)/安全啟動的機能已就緒，但單憑載入紀錄，尚無法確定它實際驗證哪些映像、使用哪一套金鑰，
+ # 也不能據此判斷標準 UEFI Secure Boot 是否已啟用。
+ # Android AVB 則是另一層驗證流程，負責驗證 Android 開機映像及受保護的系統分割區，
+ # 通常由 Android Bootloader 整合執行。
  - 0x0D3DF3000 [ 2943] RscDxe.efi 
  - 0x0D3DE9000 [ 2946] IPCCDxe.efi 
  - 0x0D3D4F000 [ 2946] SdccDxe.efi 
@@ -732,7 +763,9 @@ Status = 0x7
  Smc Invoke call failed ret 0x17 
 QseeResponse->result = 0xE
 Status = 0x7
- - 0x0D3C92000 [ 2993] DisplayDxe.efi # DisplayDxe 負責初始化韌體階段的顯示輸出，並提供 GOP Framebuffer 介面。從 log 可以看到當前顯示解析度為 1440 × 3200，因此 UEFI 已經能夠使用螢幕顯示開機畫面及其他圖形介面。
+ - 0x0D3C92000 [ 2993] DisplayDxe.efi # DisplayDxe 負責初始化韌體階段的顯示輸出，並提供 GOP Framebuffer 介面。
+ # 從 log 可以看到當前顯示解析度為 1440 × 3200，
+ # 因此 UEFI 已經能夠使用螢幕顯示開機畫面及其他圖形介面。
 DisplayDxe: Resolution 1440x3200 (PhysConnect 9)
  - 0x0D3D22000 [ 3020] FvDxe.efi 
  - 0x0D3D17000 [ 3020] PILProxyDxe.efi 
@@ -755,12 +788,14 @@ UsbPwrCtrlLibPmSchg_GetChgPmicInfo::UsbPwrCtrlLibPmSchg_GetChgPmicInfo PortNums 
  - 0x0D3B3D000 [ 3066] XhciDxe.efi 
  - 0x0D3B29000 [ 3067] UsbBusDxe.efi # USB 初始化
  - 0x0D3B6D000 [ 3067] UsbKbDxe.efi 
- - 0x0D3B1D000 [ 3067] UsbMassStorageDxe.efi # USB Mass storage 機能初始化，使用者可通過 BDS menu 設定 Mass storage 模式，方便從電腦上存取裝置的 UFS 快閃記憶體內容
+ - 0x0D3B1D000 [ 3067] UsbMassStorageDxe.efi # USB Mass storage 機能初始化，
+ # 使用者可通過 BDS menu 設定 Mass storage 模式，
+ # 方便從電腦上存取裝置的 UFS 快閃記憶體內容
  - 0x0D3AEA000 [ 3068] UsbConfigDxe.efi 
 UsbConfigInit: USB platform 8, ver 262144, sub 0
 qcom repeater found : 0x0
 usb_redriver_init, Disable: 0x0
-UsbConfigInit: Aborting Host Mode Initialization due to dead battery # USB Host Mode 初始化因為電池狀態而中止。也可以說明當電池電量足夠時，是可以使用 USB Host 的。
+UsbConfigInit: Aborting Host Mode Initialization due to dead battery # USB Host Mode 初始化因為電池狀態而中止。
 UsbConfigInit: UsbPwrCtrl No. of Ports = 1
 
 ConnectSts : Attach, Data Role : UFP (DEVICE Mode), Lane : CC1, CoreNum : 0 # 當前 USB 模式爲「裝置模式(Device mode)」，不同平臺的韌體有相對應的 USB 配置。
@@ -811,10 +846,12 @@ BDS 是緊接在 DXE 之後的 UEFI 開機階段，負責選擇開機裝置，�
 BDS Entry      [ 3164] 
 WaitParallelThreads InIt [ 3165] 
 Reset notification not located, Status:Not Found
-Boot Cycle : 1037     # 展示了裝置啟動的次數，每次重開機都會增加。或許一臺手機在整個生命週期中可以經歷6000次重開機...?
+Boot Cycle : 1037     # 展示了裝置啟動的次數，每次重開機都會增加。
+                    # 或許一臺手機在整個生命週期中可以經歷6000次重開機...?
 Run  Cycle : 1037
 
-# 下面的訊息展示了裝置執行的韌體版本，裝置平臺角色，啟動裝置以及硬體資訊。這部分訊息也可以同裝置 logo 展示在 Framebuffer 上。
+# 下面的訊息展示了裝置執行的韌體版本，裝置平臺角色，啟動裝置以及硬體資訊。
+# 這部分訊息也可以同裝置 logo 展示在 Framebuffer 上。
 UEFI Ver           : 6.0.241229.BOOT.MXF.2.5.1-00187-PAKALA-1
 Platform           : MTP
 Subtype            : 0
@@ -834,7 +871,8 @@ pil-abl Done t=8ms s=1ms a=4ms f=3ms d=0ms
 UEFI Total : 980 ms
 
 # 在 WP 平臺韌體或者韌體可以使用 USB Host 的前提下，會在 BDS 階段執行額外的開機裝置探索，嘗試尋找 UFS，SD Card 或 USB 儲存裝置上的 EFI 開機程式。將其自動寫入臨時開機次序中並啟動儲存裝置中的作業系統。
-# 如果超過設定的等待時間，韌體會自動進入 EBL Shell(EBL 是一個 UEFI 應用程式，提供相容 UEFI Shell 的命令列界面，幾乎所有的高通 Android 裝置都有內建 EBL)，也可以手動退出到 UEFI Shell。
+# 如果超過設定的等待時間，韌體會自動進入 EBL Shell。
+# EBL 是一個 UEFI 應用程式，提供相容 UEFI Shell 的命令列界面，幾乎所有的高通 Android 裝置都有內建 EBL，也可以手動退出到 UEFI Shell。
 
 POST Time      [ 3215] OS Loader  # 展示裝置從開機開始的自檢時間
 Total FreeMem available          : 14551 MB # UEFI 下裝置可使用的記憶空間，妳有沒有注意到記憶體可用空間又減少了？
@@ -844,7 +882,8 @@ Warn: Could not extract Filename CallBack: 0xD3D523A8 [ 3254] SdccDxe.dll WARN: 
  Protective MBR validation might be needed. 
  Protective MBR validation might be needed. 
 ConvertPages: failed to find range 1C22E0000 - 1C22FEFFF
-[ INFO]:  src/main.rs@121: Found bootaa64.efi, starting.. # 此處爲我使用 Qualcomm 的 abl2efi 替換 ABL 用於直接引導 Linux Kernel，abl2efi 會自動檢索裝置開機裝置(boot media)上 EFI 分區的 EFI 應用程式並加載。
+[ INFO]:  src/main.rs@121: Found bootaa64.efi, starting.. # 此處爲我使用 Qualcomm 的 abl2efi 替換 ABL 用於直接引導 Linux Kernel。
+# abl2efi 會自動檢索裝置開機裝置(boot media)上 EFI 分區的 EFI 應用程式並加載。
 # 當然，這裡的 OS Loader 也可以換成任何有效的 EFI 應用程式。
           Firmware setup                    Android loader                      Arch Linux  # 這裡是 systemd-boot 的界面，但因爲韌體相關問題導致顯示錯亂。
 ```
@@ -906,12 +945,13 @@ App Log Flush : 105 ms
  RemoteObj_invoke  count 1 
 ScmArmV8ExitBootServicesHandler, Status = 0x0. 
 ExitBootServicesScmDxeV8EventHandler TZ SMC call t=220ms
-Exit EBS        [101914] UEFI End   # UEFI 的旅途到此結束，也是整個開機流程的結束。UEFI boot service 自此後全部終止，僅保留 Runtime 供作業系統使用。之後高階作業系統(HLOS)將接管硬體。
+Exit EBS        [101914] UEFI End   # UEFI 的旅途到此結束，也是整個開機流程的結束。
+# UEFI boot service 自此後全部終止，僅保留 Runtime 供作業系統使用。之後高階作業系統(HLOS)將接管硬體。
 # UEFI 卒業完了...
 [    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
 [    0.000000] Linux version 7.1.3+ (root@qcom-qcs6490) (gcc (Alpine 15.2.0) 15.2.0, GNU ld (GNU Binutils) 2.45.1) #1 SMP PREEMPT_DYNAMIC Sat Aug  1 14:02:32 AWST 2026
 [    0.000000] KASLR enabled
-[    0.000000] Machine model: Qualcomm SM8750 MTP
+[    0.000000] Machine model: Qualcomm Technologies, Inc. SM8750 MTP
 [    0.000000] efi: EFI v2.7 by Qualcomm Technologies, Inc.
 ...
 ```
