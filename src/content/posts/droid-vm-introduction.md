@@ -13,12 +13,14 @@ Droid VM 虛擬機 App 可以說是 Android 上最易於使用的虛擬化類 Ap
 
 # Droid VM 軟體紹介
 
-[Droid VM](https://github.com/Droid-VM/droidvm) 是由 WoA 開發者 BigfootACA 所開發的虛擬機類軟體。是2026年新出現的虛擬機相關軟體，支援 `crosvm`, QEMU 作爲 backend，可以使用 Arm 傳統的 EL2 模式下的 hypervisor(`/dev/kvm`)，也支援 Qualcomm Gunyah(`/dev/gunyah`), Mediatek Genizone(`/dev/gzvm`) 等「重新」開發的新式 hypervisor。長期以來，Android 平臺跑虛擬機僅有兩種方案，要嘛用 Limbo Emulator，圖形化 frontend，使用直觀，易於上手，但是 QEMU 版本比較舊，整個專案目前也不再積極開發維護；要嘛就自己用 Termux 設定 Chroot 跑 QEMU。並且除去原型機以外的裝置默認拔掉 EL2 不給用，許多手機跑虛擬機只能用 software emulation，虛擬機執行效率卡卡的。隨着 Android 13 引入了 Android Virtualization Framework(AVF) 之後，手機晶片廠家才紛紛重新拾起那個被他們拔掉的「硬體虛擬化」機能，開始實作非標準化的 Hypervisor。</br>
+[Droid VM](https://github.com/Droid-VM/droidvm) 是由 WoA 開發者 BigfootACA 所開發的虛擬機類軟體。是2026年新出現的虛擬機相關軟體，支援 `crosvm`, QEMU 作爲 backend，可以使用 Arm 傳統的 EL2 模式下的 hypervisor(`/dev/kvm`)，也支援 Qualcomm Gunyah(`/dev/gunyah`), Mediatek Genizone(`/dev/gzvm`) 等「重新」開發的新式 hypervisor。長期以來，Android 平臺跑虛擬機僅有兩種方案，要嘛用 Limbo Emulator，圖形化 frontend，使用直觀，易於上手，但是 QEMU 版本比較舊，整個專案目前也不再積極開發維護(最近一次 commit 提交於2022年)；要嘛就自己用 Termux 設定 Chroot 跑 QEMU。並且除去原型機以外的裝置默認拔掉 EL2 不給用，許多手機跑虛擬機只能用 software emulation，虛擬機執行效率卡卡的。隨着 Android 13 引入了 Android Virtualization Framework(AVF) 之後，手機晶片廠家才紛紛重新拾起那個被他們拔掉的「硬體虛擬化」機能，開始實作非標準化的 Hypervisor。</br>
 </br>
 Droid VM 本質上是將 `crosvm` QEMU 二者統合而實作的 GUI Frontend，支援跑保護虛擬機(Protected VM)，非保護虛擬機(Non-protected VM)和僞非保護虛擬機(Pseudo Non-protected VM)模式的支援。同時提供對於標準 Linux KVM Hypervisor，Qualcomm Gunyah，Mediatek Genizone 等 Hypervisor 的支援，較爲新(截至臺北當前時間:2026年12月25日)的版本還提供 AVF 的支援。</br>
-Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便中國使用者下載系統映像的網址或 API (api.classfun.cn)，因其爲中國網址，不排除有藉此蒐集使用者資訊並上傳的可能。需要使用 AdAway 等 AD Blocker 屏蔽連線，或禁止其存取網際網路。</br>
+Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便中國使用者下載系統映像的網址或 API (api.classfun.cn)，因其爲中國網址，不排除有藉此蒐集使用者資訊並上傳的可能。對於重視隱私的使用者，建議優先使用發行版官方提供的映像下載網址，並可透過 AdAway 或其他防火牆工具限制不必要的第三方連線。</br>
 
-我覺得 Droid VM 比起 Limbo Emulator 而言，bug 沒有那麼多，除了高通 SM8650 晶片平臺的裝置因爲資源管理員(Resources Manager)問題，會導致虛擬機 OOM 而退出。雖然有改進過的 kernel module 可以使用，但經過我多次實驗，開啓虛擬機後，手機就當機重啓了。除非分配巨頁保留(Hugepages reserve)爲虛擬機提供足夠記憶體。8750 及之後的晶片改善了資源管理員的程式碼，不會有這個問題。</br>
+我覺得 Droid VM 比起 Limbo Emulator 而言，bug 沒有那麼多，SM8650 平臺的 Gunyah 記憶體管理存在已知問題，在啟動虛擬機時可能出現記憶體分配失敗，導致虛擬機因 OOM 而退出。雖然可以嘗試使用修改過的 Kernel Module 或 Hugepage Reserve Module 解決記憶體分配問題，但這些方案仍有一定風險。我在 SM8650 裝置上實際測試時，安裝修改後的 Kernel Module 甚至出現了 kernel panic 及重新啟動的問題。</br>
+
+相較之下，SM8750 及更新的晶片改善了 Gunyah 記憶體管理，因此這類問題已大幅減少。</br>
 
 <img src="/assets/droidvm-home.png">
 
@@ -38,7 +40,7 @@ Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便
 - 如同 Virtualbox/VMWare 一樣創建/匯入虛擬機(`*.vmpkg` )檔案；
 - 以及一般 QEMU/`crosvm` 的所有機能...
 
-Droid VM 是整合了 QEMU，CrosVM 和 AVF 三種 Android 常見的設定虛擬機方法於一起虛擬機應用程式。可以簡單地看作是統合了 `crosvm`，QEMU 等基於命令列介面工具的 GUI Frontend。</br>
+DroidVM 主要整合了 QEMU 與 CrosVM 兩種 Virtual Machine Monitor(VMM)，並支援透過 Linux KVM，Qualcomm Gunyah，MediaTek GenieZone 等 Hypervisor 執行虛擬機。此外，專案亦涉及 Android Virtualization Framework(AVF)的整合，使其能夠與 Android 原生虛擬化環境進行配合。可以簡單地看作是統合了 `crosvm`，QEMU 等基於命令列介面工具的 GUI Frontend。</br>
 </br>
 
 較舊的 Limbo 雖然也是基於 QEMU 的虛擬機 App，但因爲採用的 QEMU 版本較爲老舊，以及在較爲新的裝置上無法使用 KVM 而慢慢變得較爲少使用。針對 Pixel 6 及之後的 Tensor 晶片平臺[亦有 fork 進行維護](https://github.com/wasdwasd0105/limbo_tensor)，但是僅限於 Pixel 手機使用。而使用 Termux Chroot 的命令列設定也不夠直觀。沒有在 Linux 上設定過 QEMU 的使用者可能會無從下手。</br>
@@ -61,7 +63,7 @@ Droid VM 存取硬體裝置可用的 Hypervisor，例如 Linux KVM，Qualcomm Gu
 
 <img src="/assets/droidvm-home.png">
 
-之後，點按「VM」標籤，虛擬機類型選擇「自訂」，虛擬機名稱填寫「Alpine Linux」或其它類似名稱。</br>
+之後，點按「VM」標籤，虛擬機類型選擇「自訂」，虛擬機名稱填寫「Alpine Linux」或其它類似名稱。然後設定虛擬機的 CPU 核心數量和記憶體容量。建議至少分配兩個 vCPU 和 2048 MB RAM。如果準備安裝帶有圖形桌面環境的 Linux 發行版，建議分配 4096 MB 或更多記憶體。需要注意的是，不應將手機的大部分實體記憶體全部分配給虛擬機，否則可能導致 Android Host 發生 OOM 甚至直接當機。</br>
 
 <img src="/assets/droidvm-guide-1.png">
 
@@ -102,7 +104,8 @@ KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行�
 
 <img src="/assets/droidvm-guide-3.png">
 
-如果使用 UEFI 韌體開機，請打開下面的「使用 UEFI 環境變數」選項的開關，可以支援作業系統設定 EFI 變數。否則裝系統時可能會有 `grub` 相關的錯誤。</br>
+如果使用 UEFI 韌體開機，請打開下面的「使用 UEFI 環境變數」選項的開關，可以支援作業系統設定 EFI 變數。並在支援的情況下保存開機項目及其他 UEFI 設定。如果安裝 GRUB 時出現 EFI Variables 或 NVRAM 相關錯誤，應先檢查虛擬機的 UEFI 變數儲存設定及韌體支援情況。</br>
+如果想要使用自訂 EDK Ⅱ UEFI 韌體，請改用 QEMU backend，`crosvm` 則使用內建的 UEFI 韌體。</br>
 
 之後添加虛擬硬碟。和 Linux 常用的 Virt Manager 不同，需要先於「虛擬硬碟」選項中建立硬碟，制定大小和格式，這就是要安裝 Alpine Linux 的硬碟。</br>
 
@@ -114,11 +117,29 @@ KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行�
 
 選擇先前建立好的硬碟，總線類型選擇「`VirtIO`」，再新增一個虛擬光碟，目錄爲下載好的 Alpine Linux Arm 安裝映像，總線選擇「`SCSI`」或者「`CDROM`」。</br>
 
-設定網路，和 Linux 常用的 Virt Manager 不同，虛擬機的網路卡需要事先在「網路」選單中建立一個 Linux 或 gVisor bridge 網路，之後才可以再於虛擬機中新增並設定(在第一次打開 App 時，指引會自動建立一個 Linux bridge 網路介面)。</br>
+設定網路，和 Linux 常用的 Virt Manager 不同，虛擬機的網路卡需要事先在「網路」選單中建立一個 Linux 或 gVisor bridge 網路，之後才可以再於虛擬機中新增並設定(在第一次打開 App 時，指引會自動建立一個 Linux bridge 網路介面)。Droid VM 支援 Linux/gVisor 的 L2 bridging 和 L3 Routing 機能。 </br>
+
+:::tip
+什麼是 Linux/gVisor Bridge?
+Linux / gVisor Bridge 並不是 gVisor 官方單一命名的某個協定，而是指將 gVisor 沙箱(Sentry)內建的使用者空間網路堆疊 `netstack`，透過 Linux 網路介面與主機或其他容器/沙箱串接起來的橋接拓撲。在架構上，gVisor 的 netstack 為了安全隔離，通常不會直接拿主機的 socket 處理連線，而是透過底層 link layer(常見為 `AF_PACKET` raw socket，共用記憶體或外部 netproxy)收發包含鏈路層／網路層標頭的封包；主機端則常用 `veth` pair，Linux Bridge（或 CNI bridge 外掛）與路由規則把這些封包送到目的地。</br>
+
+Droid VM 支援二者的 L2 bridging 和 L3 Routing 機能：</br>
+
+二層橋接(L2 Bridging)，運作於乙太網路的影格層(Ethernet Frame/ MAC)，把沙箱的虛擬網卡掛進同一個廣播網域(Broadcast Domain)中，沙箱可與主機或同節點工作負載處於同一 IP 子網路，對傳統依賴同網段廣播/探索的協定較友善。</br>
+三層路由(L3 Routing)，在 IP 封包層做轉發，每個沙箱或網路命名空間通常擁有獨立的 IP 子網路或點對點位址，跨網段或進出主機皆走路由表。</br>
+他們的長短點如下：</br>
+
+|類型|特徵|長點|短點|
+|----|----|----|----|
+|L2 Bridging|據 MAC 位址進行轉發；共用廣播網域；貼近傳統 LAN 拓撲|協定相容性高；同網段接入直覺；維運簡單|安全能力弱；跨節點擴充能力有限；對沙箱／gVisor 較不貼合|
+|L3 Routing|子網切分，邊界明確；控制面與可觀測性強；依賴轉發與狀態管理|隔離與策略控制強；跨節點與叢集擴展佳；便於觀測，易於除錯|配置與拓撲門檻高；依賴廣播的協定受限；硬體資源開銷大|
+
+其中，Linux bridge 的效能較好，亦支援其它網路功能，gVisor bridge 則可以提供進階功能(例如 IPV6 NAT)。
+:::
 
 <img src="/assets/droidvm-guide-5.png">
 
-最後設定虛擬機畫面及 3D 加速，建議把「GPU-blit provider」設定爲「Vulkan(system)」，避免因爲驅動程式不相容導致問題。</br>
+最後設定虛擬機畫面及 3D 加速，如果使用 Native Display，可以根據裝置本身的 Vulkan 驅動程式支援情況調整 GPU-blit provider。一般可以先嘗試 Vulkan(system)，但這個選項並非所有裝置都能完整支援。如果遇到畫面異常或相關擴充功能缺失，可以改用 CPU Copy 等後備方式。</br>
 
 <img src="/assets/droidvm-guide-8.png">
 
