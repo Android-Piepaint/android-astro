@@ -160,7 +160,7 @@ Setup a user? [ykia]
 New password for ykia:
 
 # 跳過新增SSH金鑰
-Enter ssh key or URL for ivon: [none]
+Enter ssh key or URL for ykia: [none]
 
 # 安裝OpenSSH伺服器
 Which ssh server? [openssh]
