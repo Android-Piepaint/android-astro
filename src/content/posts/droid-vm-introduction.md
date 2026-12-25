@@ -22,11 +22,11 @@ Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便
 
 相較之下，SM8750 及更新的晶片改善了 Gunyah 記憶體管理，因此這類問題已大幅減少。</br>
 
-<img src="/assets/droidvm-home.png">
+<img src="/assets/droidvm-home.png" width="50%">
 
-<img src="/assets/droidvm-setting.png">
+<img src="/assets/droidvm-setting.png" width="50%">
 
-<img src="/assets/droidvm-uart.png">
+<img src="/assets/droidvm-uart.png" width="50%">
 
 # 特徵
 
@@ -64,15 +64,15 @@ Droid VM 存取硬體裝置可用的 Hypervisor，例如 Linux KVM，Qualcomm Gu
 </br>
 首先，下載並安裝 Droid VM 應用，在 Root 管理員中授予 Droid VM Root 權限。之後完成 App 中的設定指引就可以了，之後不要忘記拒絕所有使用者條款。</br>
 
-<img src="/assets/droidvm-home.png">
+<img src="/assets/droidvm-home.png" width="50%">
 
 之後，點按「VM」標籤，虛擬機類型選擇「自訂」，虛擬機名稱填寫「Alpine Linux」或其它類似名稱。然後設定虛擬機的 CPU 核心數量和記憶體容量。建議至少分配兩個 vCPU 和 2048 MB RAM。如果準備安裝帶有圖形桌面環境的 Linux 發行版，建議分配 4096 MB 或更多記憶體。需要注意的是，不應將手機的大部分實體記憶體全部分配給虛擬機，否則可能導致 Android Host 發生 OOM 甚至直接當機。</br>
 
-<img src="/assets/droidvm-guide-1.png">
+<img src="/assets/droidvm-guide-1.png" width="50%">
 
 接下來要選擇虛擬機所採用的 Hypervisor。如果妳使用 Tensor，Rockchip, Allwinner 等晶片，且裝置作業系統存在 `/dev/kvm` node，或是常見的 x86 處理器，「Hypervisor」 選項需選擇「Linux KVM」；如果妳使用 Qualcomm SM8650 及之後的晶片，且裝置支援使用 Gunyah Hypervisor，請使用「Qualcomm Gunyah」；如果是 Mediatek 晶片，支援使用 KVM 的晶片同第一種情況，支援 Genizone Hypervisor 的晶片需要選擇「MediaTek Genizone」。否則，請改用「Software」選項進行軟體模擬。</br>
 
-<img src="/assets/droidvm-guide-2.png">
+<img src="/assets/droidvm-guide-2.png" width="50%">
 
 想要檢視裝置是否支援虛擬化，在有 Root 權限的 Shell 中，鍵入 `ls /dev` 命令語，然後檢視返還結果中是否包含有 `gunyah` `gzvm` 單語，如果包含，說明裝置支援 Gunyah 或者 Genizone Hypervisor。</br>
 KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行在 EL2 等級下才可以存取 Arm 裝置的 Hypervisor，否則該裝置僅可以作爲 VM Guest 使用，不能使用 VM Host 及虛擬機相關的機能。</br> 
@@ -105,18 +105,18 @@ KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行�
 
 設定虛擬機的開機韌體，如果 UEFI 韌體在妳的裝置上無法使用，請改用「Direct kernel boot」，使用預設的 Linux 核心，或是自己建置的核心開機。</br>
 
-<img src="/assets/droidvm-guide-3.png">
+<img src="/assets/droidvm-guide-3.png" width="50%">
 
 如果使用 UEFI 韌體開機，請打開下面的「使用 UEFI 環境變數」選項的開關，可以支援作業系統設定 EFI 變數。並在支援的情況下保存開機項目及其他 UEFI 設定。如果安裝 GRUB 時出現 EFI Variables 或 NVRAM 相關錯誤，應先檢查虛擬機的 UEFI 變數儲存設定及韌體支援情況。</br>
 如果想要使用自訂 EDK Ⅱ UEFI 韌體，請改用 QEMU backend，`crosvm` 則使用內建的 UEFI 韌體。</br>
 
 之後添加虛擬硬碟。和 Linux 常用的 Virt Manager 不同，需要先於「虛擬硬碟」選項中建立硬碟，制定大小和格式，這就是要安裝 Alpine Linux 的硬碟。</br>
 
-<img src="/assets/droidvm-guide-6.png">
+<img src="/assets/droidvm-guide-6.png" width="50%">
 
-<img src="/assets/droidvm-guide-4.png">
+<img src="/assets/droidvm-guide-4.png" width="50%">
 
-<img src="/assets/droidvm-guide-7.png">
+<img src="/assets/droidvm-guide-7.png" width="50%">
 
 選擇先前建立好的硬碟，總線類型選擇「`VirtIO`」，再新增一個虛擬光碟，目錄爲下載好的 Alpine Linux Arm 安裝映像，總線選擇「`SCSI`」或者「`CDROM`」。</br>
 
@@ -143,17 +143,17 @@ Linux Bridge 支援 L2，L3 兩種模式，效能較好，亦支援 Secondary Ne
 對一般使用者而言，建議優先使用 Linux Bridge + L3 Routing，這也是 DroidVM 官方文件所推薦的預設網路配置。</br>
 :::
 
-<img src="/assets/droidvm-guide-5.png">
+<img src="/assets/droidvm-guide-5.png" width="50%">
 
 最後設定虛擬機畫面及 3D 加速，如果使用 Native Display，可以根據裝置本身的 Vulkan 驅動程式支援情況調整 GPU-blit provider。一般可以先嘗試 Vulkan(system)，但這個選項並非所有裝置都能完整支援。如果遇到畫面異常或相關擴充功能缺失，可以改用 CPU Copy 等後備方式。</br>
 
-<img src="/assets/droidvm-guide-8.png">
+<img src="/assets/droidvm-guide-8.png" width="50%">
 
 全部完成設定後，儲存變更。之後點下「Start」來開機虛擬機！順利的話，妳應該會看到 Tianocore 的 boot logo，然後進入 Alpine Linux 的 Live CD。</br>
 
-<img src="/assets/droidvm-booting.png">
+<img src="/assets/droidvm-booting.png" width="50%">
 
-<img src="/assets/droidvm-alpine.png">
+<img src="/assets/droidvm-alpine.png" width="50%">
 
 
 開機後只會有 `tty` 畫面，鍵入 `root` 登入系統。
