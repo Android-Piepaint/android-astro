@@ -15,7 +15,7 @@ Droid VM 虛擬機 App 可以說是 Android 上最易於使用的虛擬化類 Ap
 
 [Droid VM](https://github.com/Droid-VM/droidvm) 是由 WoA 開發者 BigfootACA 所開發的虛擬機類軟體。是2026年新出現的虛擬機相關軟體，支援 `crosvm`, QEMU 作爲 backend，可以使用 Arm 傳統的 EL2 模式下的 hypervisor(`/dev/kvm`)，也支援 Qualcomm Gunyah(`/dev/gunyah`), Mediatek Genizone(`/dev/gzvm`) 等「重新」開發的新式 hypervisor。長期以來，Android 平臺跑虛擬機僅有兩種方案，要嘛用 Limbo Emulator，圖形化 frontend，使用直觀，易於上手，但是 QEMU 版本比較舊，整個專案目前也不再積極開發維護(最近一次 commit 提交於2022年)；要嘛就自己用 Termux 設定 Chroot 跑 QEMU。並且除去原型機以外的裝置默認拔掉 EL2 不給用，許多手機跑虛擬機只能用 software emulation，虛擬機執行效率卡卡的。隨着 Android 13 引入了 Android Virtualization Framework(AVF) 之後，手機晶片廠家才紛紛重新拾起那個被他們拔掉的「硬體虛擬化」機能，開始實作非標準化的 Hypervisor。</br>
 </br>
-Droid VM 本質上是將 `crosvm` QEMU 二者統合而實作的 GUI Frontend，支援跑保護虛擬機(Protected VM)，非保護虛擬機(Non-protected VM)和僞非保護虛擬機(Pseudo Non-protected VM)模式的支援。同時提供對於標準 Linux KVM Hypervisor，Qualcomm Gunyah，Mediatek Genizone 等 Hypervisor 的支援，較爲新(截至臺北當前時間:2026年12月25日)的版本還提供 AVF 的支援。</br>
+Droid VM 本質上是將 `crosvm` QEMU 二者統合而實作的 GUI Frontend，支援跑保護虛擬機(Protected VM)，非保護虛擬機(Non-protected VM)和僞非保護虛擬機(Pseudo Non-protected VM)[^1]模式的支援。同時提供對於標準 Linux KVM Hypervisor，Qualcomm Gunyah，Mediatek Genizone 等 Hypervisor 的支援，較爲新(截至臺北當前時間:2026年12月25日)的版本還提供 AVF 的支援。</br>
 Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便中國使用者下載系統映像的網址或 API (api.classfun.cn)，因其爲中國網址，不排除有藉此蒐集使用者資訊並上傳的可能。對於重視隱私的使用者，建議優先使用發行版官方提供的映像下載網址，並可透過 AdAway 或其他防火牆工具限制不必要的第三方連線。</br>
 
 我覺得 Droid VM 比起 Limbo Emulator 而言，bug 沒有那麼多，SM8650 平臺的 Gunyah 記憶體管理存在已知問題，在啟動虛擬機時可能出現記憶體分配失敗，導致虛擬機因 OOM 而退出。雖然可以嘗試使用修改過的 Kernel Module 或 Hugepage Reserve Module 解決記憶體分配問題，但這些方案仍有一定風險。我在 SM8650 裝置上實際測試時，安裝修改後的 Kernel Module 甚至出現了 kernel panic 及重新啟動的問題。</br>
@@ -40,7 +40,7 @@ Droid VM 是開源軟體，其原始碼按照 GPL v3 協定公開，其有方便
 - 如同 Virtualbox/VMWare 一樣創建/匯入虛擬機(`*.vmpkg` )檔案；
 - 以及一般 QEMU/`crosvm` 的所有機能...
 
-DroidVM 主要整合了 QEMU 與 CrosVM 兩種 Virtual Machine Monitor(VMM)，並支援透過 Linux KVM，Qualcomm Gunyah，MediaTek GenieZone 等 Hypervisor 執行虛擬機。此外，專案亦涉及 Android Virtualization Framework(AVF)的整合，使其能夠與 Android 原生虛擬化環境進行配合。可以簡單地看作是統合了 `crosvm`，QEMU 等基於命令列介面工具的 GUI Frontend。</br>
+DroidVM 主要整合了 QEMU 與 CrosVM 兩種 Virtual Machine Monitor(VMM)，並支援透過 Linux KVM，Qualcomm Gunyah，MediaTek GenieZone 等 Hypervisor 執行虛擬機。此外，專案亦涉及 Android Virtualization Framework(AVF)的整合，使其能夠與 Android 原生虛擬化環境進行配合(僅限於 Headless VM)[^2]。可以簡單地看作是統合了 `crosvm`，QEMU 等基於命令列介面工具的 GUI Frontend。</br>
 </br>
 
 較舊的 Limbo 雖然也是基於 QEMU 的虛擬機 App，但因爲採用的 QEMU 版本較爲老舊，以及在較爲新的裝置上無法使用 KVM 而慢慢變得較爲少使用。針對 Pixel 6 及之後的 Tensor 晶片平臺[亦有 fork 進行維護](https://github.com/wasdwasd0105/limbo_tensor)，但是僅限於 Pixel 手機使用。而使用 Termux Chroot 的命令列設定也不夠直觀。沒有在 Linux 上設定過 QEMU 的使用者可能會無從下手。</br>
@@ -53,9 +53,12 @@ Droid VM 存取硬體裝置可用的 Hypervisor，例如 Linux KVM，Qualcomm Gu
 
 # 下載 Droid VM
 
-參考[網站說明](https://droid-vm.github.io/en/)，下載和設定 Droid VM。Droid VM 要求手機必須可以解鎖 Bootloader，已經獲取 Root 權限。並支援硬體虛擬化。
+參考[網站說明](https://droid-vm.github.io/en/)，下載和設定 Droid VM。Droid VM 要求手機必須可以解鎖 Bootloader，已經獲取 Root 權限。並支援硬體虛擬化。若不想 Root 裝置，也有 ADB/Shizuku 模式可以使用。</br>
 
 # 設定虛擬機
+:::note
+本文以 Alpine Linux 的 aarch64 安裝映像為例。請勿下載 x86_64 ISO，否則 Guest CPU 架構與虛擬機硬體平台不相容。
+:::
 
 下面 Piepaint 就來演示如何在手機上設定 Alpine Linux 虛擬機。</br>
 </br>
@@ -96,7 +99,7 @@ KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行�
 [    0.056764] kvm [1]: VHE mode initialized successfully
 ```
 
-執行 `ls /dev/kvm` 也會看到 `/dev/kvm` node 設備。如果妳的裝置沒有上述任一 Hypervisor，請改用「Software Emulation」，跑基於軟體模擬的虛擬機。裝置支援 Gunyah Hypervisor，卻沒有建置保護虛擬機韌體(Protected VM Firmware, `pvmfw`)的裝置可以通過移植其它建置了該韌體的裝置之韌體解決這個問題，但不屬於這篇文章的介紹範圍。</br>
+執行 `ls /dev/kvm` 也會看到 `/dev/kvm` node 設備。如果妳的裝置沒有上述任一 Hypervisor，請改用 QEMU 搭配 Software Emulation 跑基於軟體模擬的虛擬機。裝置支援 Gunyah Hypervisor，卻沒有建置保護虛擬機韌體(Protected VM Firmware, `pvmfw`)的裝置可以通過移植其它建置了該韌體的裝置之韌體解決這個問題，但不屬於這篇文章的介紹範圍。</br>
 
 之後選擇虛擬機所使用的 Backend，默認用 `crosvm` 就可以，若 `crosvm` 開不起來再改用 QEMU 試一試。</br>
 
@@ -117,24 +120,27 @@ KVM Hypervisor 的檢定方法不同於上述二者。Linux 核心必須執行�
 
 選擇先前建立好的硬碟，總線類型選擇「`VirtIO`」，再新增一個虛擬光碟，目錄爲下載好的 Alpine Linux Arm 安裝映像，總線選擇「`SCSI`」或者「`CDROM`」。</br>
 
-設定網路，和 Linux 常用的 Virt Manager 不同，虛擬機的網路卡需要事先在「網路」選單中建立一個 Linux 或 gVisor bridge 網路，之後才可以再於虛擬機中新增並設定(在第一次打開 App 時，指引會自動建立一個 Linux bridge 網路介面)。Droid VM 支援 Linux/gVisor 的 L2 bridging 和 L3 Routing 機能。 </br>
+設定網路，和 Linux 常用的 Virt Manager 不同，虛擬機的網路卡需要事先在「網路」選單中建立一個 Linux 或 gVisor bridge 網路，之後才可以再於虛擬機中新增並設定(在第一次打開 App 時，指引會自動建立一個 Linux bridge 網路介面)。Droid VM 支援 Linux/gVisor 的 L2 bridging 和 L3 Routing 機能(gVisor 僅支援 L3 Routing)。 </br>
 
 :::tip
 什麼是 Linux/gVisor Bridge?
 Linux / gVisor Bridge 並不是 gVisor 官方單一命名的某個協定，而是指將 gVisor 沙箱(Sentry)內建的使用者空間網路堆疊 `netstack`，透過 Linux 網路介面與主機或其他容器/沙箱串接起來的橋接拓撲。在架構上，gVisor 的 netstack 為了安全隔離，通常不會直接拿主機的 socket 處理連線，而是透過底層 link layer(常見為 `AF_PACKET` raw socket，共用記憶體或外部 netproxy)收發包含鏈路層／網路層標頭的封包；主機端則常用 `veth` pair，Linux Bridge（或 CNI bridge 外掛）與路由規則把這些封包送到目的地。</br>
 
-Droid VM 支援二者的 L2 bridging 和 L3 Routing 機能：</br>
+DroidVM 提供兩種不同的虛擬網路實作：Linux Bridge 和 gVisor Bridge。前者利用 Linux 核心提供的網路橋接功能，後者則使用 gVisor 的使用者空間網路堆疊(User-space Network Stack)處理虛擬機的網路連線。</br>
 
 二層橋接(L2 Bridging)，運作於乙太網路的影格層(Ethernet Frame/ MAC)，把沙箱的虛擬網卡掛進同一個廣播網域(Broadcast Domain)中，沙箱可與主機或同節點工作負載處於同一 IP 子網路，對傳統依賴同網段廣播/探索的協定較友善。</br>
+
 三層路由(L3 Routing)，在 IP 封包層做轉發，每個沙箱或網路命名空間通常擁有獨立的 IP 子網路或點對點位址，跨網段或進出主機皆走路由表。</br>
 他們的長短點如下：</br>
 
 |類型|特徵|長點|短點|
 |----|----|----|----|
-|L2 Bridging|據 MAC 位址進行轉發；共用廣播網域；貼近傳統 LAN 拓撲|協定相容性高；同網段接入直覺；維運簡單|安全能力弱；跨節點擴充能力有限；對沙箱／gVisor 較不貼合|
+|L2 Bridging|據 MAC 位址進行轉發；共用廣播網域；貼近傳統 LAN 拓撲|協定相容性高；同網段接入直覺；維運簡單|安全能力弱；跨節點擴充能力有限；對沙箱／gVisor 較不貼合；依賴上游網路橋接能力，Wi-Fi 等介面可能需要 Pseudo-bridge(僞橋接)|
 |L3 Routing|子網切分，邊界明確；控制面與可觀測性強；依賴轉發與狀態管理|隔離與策略控制強；跨節點與叢集擴展佳；便於觀測，易於除錯|配置與拓撲門檻高；依賴廣播的協定受限；硬體資源開銷大|
 
-其中，Linux bridge 的效能較好，亦支援其它網路功能，gVisor bridge 則可以提供進階功能(例如 IPV6 NAT)。
+Linux Bridge 支援 L2，L3 兩種模式，效能較好，亦支援 Secondary Networks 等功能。gVisor Bridge 則僅支援 L3 Routing，但提供 IPv6 SNAT 和 IPv6 Port Forwarding 等進階功能。</br>
+
+對一般使用者而言，建議優先使用 Linux Bridge + L3 Routing，這也是 DroidVM 官方文件所推薦的預設網路配置。</br>
 :::
 
 <img src="/assets/droidvm-guide-5.png">
@@ -215,3 +221,6 @@ hana ALL=(ALL:ALL) ALL
 ```
 
 至此，整個 Alpine Linux 虛擬機也就設定完成了。
+
+[^1]:需要使用 Gunyah Hypervisor + CrosVM 才可以設定，因爲 Gunyah 不能執行非保護虛擬機而設立的折衷方法。
+[^2]:僅限於 Headless VM
