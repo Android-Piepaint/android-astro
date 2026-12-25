@@ -2,7 +2,7 @@
 title: Droid VM 軟體紹介 -- 在 Android 上跑起原生效能的虛擬機，告別軟體模擬
 published: 2026-12-25
 description: ''
-image: 'assets/droidvm-intro.png'
+image: 'assets/droidvm-intro.jpg'
 tags: [FOSS, KVM, Android]
 category: 'Android related'
 draft: false
@@ -192,3 +192,5 @@ apk add sudo
 ```bash
 hana ALL=(ALL:ALL) ALL
 ```
+
+至此，整個 Alpine Linux 虛擬機也就設定完成了。
