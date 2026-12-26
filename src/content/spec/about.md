@@ -8,6 +8,10 @@ category: 'About'
 draft: false
 lang: 'en'
 ---
+
+`weblog-verification: wt_P41RDmjGexvGEs9Yc0OZQReb3WgdmAOHrdvc49GsiSI`
+
+
 # About
 
 Hello, the page you're reading now is "EDK Piepaint's Personal Collections".</br>
@@ -19,7 +23,6 @@ It isn't a place just for sharing the information of Free and Open source softwa
 ## Theme I used
 ::github{repo="saicaca/fuwari"}
 
-`weblog-verification: wt_P41RDmjGexvGEs9Yc0OZQReb3WgdmAOHrdvc49GsiSI`
 
 # 關於我（中文）
 
