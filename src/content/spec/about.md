@@ -19,6 +19,8 @@ It isn't a place just for sharing the information of Free and Open source softwa
 ## Theme I used
 ::github{repo="saicaca/fuwari"}
 
+`weblog-verification: wt_P41RDmjGexvGEs9Yc0OZQReb3WgdmAOHrdvc49GsiSI`
+
 # 關於我（中文）
 
 妳現在正檢視的是「EDK Piepaint's Personal Collections」,「EDK Piepaint 的個人所藏」頁面。</br>
