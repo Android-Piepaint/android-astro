@@ -9,7 +9,6 @@ draft: false
 lang: 'en'
 ---
 
-`weblog-verification: wt_P41RDmjGexvGEs9Yc0OZQReb3WgdmAOHrdvc49GsiSI`
 
 
 # About
