@@ -22,9 +22,28 @@ lang: 'en'
 
 # 2026 年動態牆
 
+## 12月30日
+
+繼續思考手機開機韌體全部 UEFI 化的問題：一定要造 Android 裝置的話，也不是什麼問題。Android-styled boot images 可以改用 UKI 統合核心映像，把裝置的 kernel，initramfs，Android 獨有的開機引數(例: `androidboot.selinux=enforcing androidboot.bootdevice=45444b50.ufshc androidboot.serialno=48616f614f7279`...或者是現在改用 bootconfig 之後的也可以：`bootconfig console=tty0 tcpci_max7759.conf_sbu=0 kvm-arm.mode=nvhe iommu=relaxed loglevel=7 acpi=force acpi_osi!=Darwin bootconfig`)整合在一起，用類似 `systemd-boot` 的 OS loader 來負責管理，如果 Android 裝置有更新，只需重新產生 UKI 映像，同時配置好 OS loader 的設定檔，下次開機後從這個設定檔開機完成更新...同時也可以更新裝置的 UEFI 韌體。至於爲了安全需要的 AVB 驗證反而更加容易了，建置 Android 系統時數位簽名 UKI 映像就可以，由 OS Loader 負責簽章驗證。之後由核心(比如很早就有的 `dm-verity`)在可信的 Root Hash 上負責驗證系統其它分區的完整性。只要發現映像簽章改變，就可以決定是否中止啓動或者限制系統中需要強安全性的內容；Bootloader 鎖也不必存在，改爲基於 UEFI 安全啓動的方法實作就可以。廠家僅需要準備 PK，OS Loader 以及 UKI 映像的簽章於韌體中。PK 負責整個 UEFI 信任啓動的基石，用 KEK 和 DB 負責管理簽章。預設只准許啓動經由廠家數位簽章過的系統開機。一旦發現裝置上 OS Loader 的簽章不再有效，就返回到 UEFI 設定或者 UEFI Fastboot App/Firmware update mode(例如 Windows Phone 就是 ACPI supported UEFI + OS 的例子，當裝置出現問題後，可以藉助 FFU Mode 重新刷機)，要求使用者重新安裝或刷新裝置的作業系統。</br>
+Rollback protection 也更方便實作：只要發現舊版本的系統或韌體有漏洞，就把舊版系統 UKI 映像的簽章撤銷，把相關的簽章列入 `dbx` 資料庫。一旦 UEFI 韌體發現裝置執行的 OS 的數位簽章被撤銷(revoked)，就不給開機。還可以配合 TPM 等來增強安全性「解鎖 bootloader」也就變成了「設定 Secure boot」爲關閉或「setup mode」准許使用者設定自己的金鑰，對於重視安全的 Linux 使用者，重新「上鎖」也很容易，按照 Linux 發行版的教學做就可以了(Fedora, Debian 更是默認支援安全啓動)。若是不願採用 UKI 也無妨。現有的 Android build system 在建置裝置 kernel 時，僅需要建置爲可使用 UEFI 引導或者 OS Loader 支援的格式開機就可以了。Android-X86 專案更是很早就驗證了使用 ACPI supported UEFI firmware + GRUB 開機是可能的，Android 可以通過韌體提供的 ACPI table 來枚舉裝置，取得硬體資源資訊，也可以爲他們設定合適的驅動程式來初始化硬體。如果不願使用 ACPI，提供 DTB 也是可以的，只是移植主線核心時會麻煩些...</br>
+
+## 12月29日
+
+- 爲 PC 設計的 GNOME 桌面在手機上使用真的很不方便...如果放在曲面螢幕上就更糟糕了。太靠近螢幕邊緣的元素完全無法點擊。不知道是不是 Panfrost 驅動的問題，搭載 Mali G710 GPU 的 Tensor G2(GS201, Cloudripper)晶片在跑 GNOME 的時候，點開控制中心和通知列的時候都會卡卡的，單純的捲動桌面程式列卻完全沒問題，和我先前的 Rock 5B 單板電腦(RK3588, Mali G610 顯示卡)在 Arch Linux 搭配 upstream kernel 的時候有同樣的症狀。如果改用 Hyprland 這種 WM 就變得順暢了，不過 Flatpak 程式依然有問題。不過都是使用者的問題就是了，畢竟 Pixel 手機本身就是設計用來跑 Android 的，根本不會考慮會有人改裝其它作業系統。</br>
+</br>
+
+- 如果各家手機晶片廠家都向 Qualcomm 學習，把自家裝置的開機韌體全部換成 UEFI 實作，同時允許使用者修改開機韌體，那樣移植 Linux 的時候，是否就不用特地建置核心，然後包裝成 Android 那樣的 `boot.img` 映像檔，而是直接沿用 PC 上既有的開機方法：`vmlinuz` + `initramfs` + `systemd-boot` or GRUB？不需要專門的工具就可以方便更新和管理核心，非要追求「Android style」也可以做成 UKI(Unified Kernel Image)把裝置需要的 DTB，kernel，`initramfs` 和開機引數整合起來。還同樣支援簽章驗證。修改開機引數也不用重新產生 `boot.img`，直接從 OS Loader 的配置檔修改/追加就可以了，同時也不會因爲 Android 手機的 ABL 向核心傳遞的無用 `cmdline` 引數影響除錯或產生非預期的行爲。產生 `initramfs` 的時候也不用包裝成 `init_boot.img` ，修改 `initramfs` 腳本也不用每個手機做一個 Initramfs 相關的存儲庫和程式碼，想要修改功能也不必修改相關原始碼，重新建置 `init_boot.img` 映像檔。安裝多個作業系統也會非常容易。只需要準備可以開機且硬體正常作動的 kernel 和一個 Rootfs 就可以實作...如果從一開始就實作 ACPI，並採用 ACPI 支援的硬體和驅動程式，那麼連 DTB 都可以被扔掉...基本的硬體枚舉由 ACPI table 負責，最多開發特定硬體的驅動例如 Display panel，EC driver，NFC chip driver，Touchscreen driver...當然，這樣造出來的就不是穩定耐用的 Android 手機/裝置，而是類似開發板一樣的裝置。不過，如果設計之初就採用 UEFI，ACPI/Devicetree，標準化儲存介面及上游 Linux Driver，這樣的手機理論上可以比目前許多依賴 Android BSP 的手機更容易長期維護。</br>
+
+## 12月28日
+
+- 好吧，我發現羅馬字鍵盤也可以進行簡單的文字混淆。</br>
+</br>
+
+- 剛剛看了[Omamobile](https://omamobile.org/)這個基於 Arch Linux Arm 的發行版，支援最好的裝置竟然是 Pixel 7 Pro！要知道 Tensor 晶片除了 Tensor G1 和 G4 二者較爲開源社群討論以外，G2，G3 二代一直少有人知。目前所有硬體都支援，連 upstream 最難驅動的指紋辨識，相機和 NFC 都可以跑通，雖然還是利用了 Android HAL 和 APEX 組件才可以實現...不過這是 Linux，只要不影響裝置正常執行的機能都可以停用，還可以保護隱私：Wifi 網路卡，數據機，GPS，傳感器...不如以後部落格的名字就改名叫 「Cloudripper Piepaint 的個人所藏」吧！</br>
+
 ## 12月27日
 
-非韓國鍵盤佈局的筆電要怎麼方便的鍵入韓國語？除了在自己的鍵盤上貼上諺文字母，或者改用[線上打字工具](https://latype.com/dubeolsik/)似乎就再也沒有其它方法了。好在各大 Linux 發行版提供的韓國語輸入法(`ibus-hangul` `fcitx5-hangul`)...不對，應該叫「入力機」，除了提供常見的「二套式(두벌式)」「三套式(세벌式)」以外，還有提供「羅馬字(로마字)」的輸入方式。羅馬字輸入方式不需要記住每個按鍵對應的諺文字母，而是直接使用拉丁字母，依照韓語羅馬字拼寫規則輸入韓語單字，再由輸入引擎轉換成對應的諺文。如同注音一樣鍵入韓語單字。例如「昇陽山驛(승양산역)」使用羅馬字鍵盤的打法是：「Seung-yang-san-yeok」，而使用「二套式」的打法是：「tmd-did-tks-dur」。羅馬字鍵盤不需要在鍵盤上貼諺文字母，只需要使用者記住單字的發音即可打出對應單字。當然，因爲「二套式」打法中擊鍵的字母有可能拼成一個英文單字(看看上面例子中的「did，對應諺文「양」」)，因此也可以作爲傳送加密訊息的文字混淆方式(比如日本語的 Mikaka 混淆法，用日本語鍵盤打英文)。</br>
+非韓國鍵盤佈局的筆電要怎麼方便的鍵入韓國語？除了在自己的鍵盤上貼上諺文字母，或者改用[線上打字工具](https://latype.com/dubeolsik/)似乎就再也沒有其它方法了。好在各大 Linux 發行版提供的韓國語輸入法(`ibus-hangul` `fcitx5-hangul`)...不對，應該叫「入力機」，除了提供常見的「二套式(두벌式)」「三套式(세벌式)」以外，還有提供「羅馬字(로마字)」的輸入方式。羅馬字輸入方式不需要記住每個按鍵對應的諺文字母，而是直接使用拉丁字母，依照韓語羅馬字拼寫規則輸入韓語單字，再由輸入引擎轉換成對應的諺文。如同注音一樣鍵入韓語單字。例如「昇陽山驛(승양산역)」使用羅馬字鍵盤的打法是：「Seung-yang-san-yeok」，而使用「二套式」的打法是：「tmd-did-tks-dur」。羅馬字鍵盤不需要在鍵盤上貼諺文字母，只需要使用者記住單字的發音即可打出對應單字。當然，因爲「二套式」打法中擊鍵的字母有可能拼成一個英文單字(看看上面例子中的「did，對應諺文「양」)，因此也可以作爲傳送加密訊息的文字混淆方式(比如日本語的 Mikaka 混淆法，用日本語鍵盤打英文)。</br>
 
 ## 12月26日
 
